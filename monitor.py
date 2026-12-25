@@ -14,25 +14,25 @@ def send_ntfy(title, message, priority=4, tags="white_check_mark,rocket"):
     print("ntfy notification sent.")
 
 def main():
-    url = "https://api.intigriti.com/external/researcher/v1/programs"
+    url = f"https://api.intigriti.com/external/researcher/v1/programs/{PROGRAM_HANDLE}"
     headers = {"Authorization": f"Bearer {INTIGRITI_TOKEN}"}
     r = requests.get(url, headers=headers, timeout=15)
+    if r.status_code == 404:
+        print(f"Program '{PROGRAM_HANDLE}' not found or you don't have access.")
+        return
     r.raise_for_status()
     data = r.json()
 
-    for program in data.get("records", []):
-        if program.get("handle") == PROGRAM_HANDLE:
-            status = program.get("status", {})
-            status_id = status.get("id")
-            status_value = status.get("value", "Unknown")
-            print(f"Program: {PROGRAM_HANDLE} | Status: {status_value} (id={status_id})")
-            if status_id == 3:
-                send_ntfy(
-                    "✅ Intigriti Program Open",
-                    f"برنامج {PROGRAM_HANDLE} على Intigriti مفتوح الآن! روح ابعت تقريرك.",
-                )
-            return
-    print("Program not found.")
+    status = data.get("status", {})
+    status_id = status.get("id")
+    status_value = status.get("value", "Unknown")
+    print(f"Program: {PROGRAM_HANDLE} | Status: {status_value} (id={status_id})")
+
+    if status_id == 3:  # 3 = Open
+        send_ntfy(
+            "✅ Intigriti Program Open",
+            f"برنامج {PROGRAM_HANDLE} على Intigriti مفتوح الآن! روح ابعت تقريرك.",
+        )
 
 if __name__ == "__main__":
     main()
