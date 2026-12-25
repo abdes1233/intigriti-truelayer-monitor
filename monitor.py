@@ -13,7 +13,6 @@ def send_ntfy(title, message, priority=4, tags="white_check_mark,rocket"):
     print("ntfy notification sent.")
 
 def main():
-    # نطلب جميع الحالات (Open, Suspended, Closing) بدون تصفية statusId
     url = "https://api.intigriti.com/external/researcher/v1/programs?limit=500"
     headers = {"Authorization": f"Bearer {INTIGRITI_TOKEN}"}
     r = requests.get(url, headers=headers, timeout=15)
@@ -48,7 +47,6 @@ def main():
     if not found:
         print("⚠️ لم يتم العثور على برنامج TrueLayer في قائمة برامجك.")
         print("👉 تأكد من الضغط على زر Follow في صفحة البرنامج على Intigriti.")
-        print("👉 أو تأكد من أن البرنامج ليس خاصًا (Invite-only) ولا تملك صلاحية الوصول إليه.")
 
 if __name__ == "__main__":
     main()
