@@ -13,7 +13,8 @@ def send_ntfy(title, message, priority=4, tags="white_check_mark,rocket"):
     print("ntfy notification sent.")
 
 def main():
-    url = "https://api.intigriti.com/external/researcher/v1/programs"
+    # نطلب جميع الحالات (Open, Suspended, Closing) بدون تصفية statusId
+    url = "https://api.intigriti.com/external/researcher/v1/programs?limit=500"
     headers = {"Authorization": f"Bearer {INTIGRITI_TOKEN}"}
     r = requests.get(url, headers=headers, timeout=15)
     r.raise_for_status()
@@ -26,27 +27,28 @@ def main():
     for p in programs:
         name = p.get("name", "")
         handle = p.get("handle", "")
-        program_id = p.get("id")  # هذا هو الـ UUID المطلوب
         status = p.get("status", {})
         status_id = status.get("id")
         status_value = status.get("value", "Unknown")
 
-        # البحث عن أي برنامج يخص TrueLayer
         if "truelayer" in handle.lower() or "truelayer" in name.lower():
             found = True
-            print(f"✅ Found TrueLayer program: {name} | handle: {handle} | id: {program_id}")
-            print(f"   Status: {status_value} (id={status_id})")
+            print(f"✅ Found TrueLayer program: {name} | handle: {handle} | status: {status_value} (id={status_id})")
 
-            if status_id == 3:  # 3 = Open
+            if status_id == 3:  # Open
                 send_ntfy(
                     "✅ Intigriti Program Open",
                     f"برنامج {name} على Intigriti مفتوح الآن! روح ابعت تقريرك.",
                 )
+            elif status_id == 4:  # Suspended
+                print("⏳ البرنامج حالياً Suspended (معلق). السكريبت سينتظر حتى يعود Open.")
+            elif status_id == 5:  # Closing
+                print("⚠️ البرنامج في حالة Closing (قيد الإغلاق).")
 
     if not found:
-        print("⚠️ No TrueLayer program found in your accessible programs list.")
-        print("👉 تأكد من أنك قمت بفتح صفحة البرنامج والضغط على Follow أو الانضمام إليه.")
-        print("👉 إذا كان البرنامج خاصًا (Private/Invite-only)، فلن يظهر إلا بعد قبول دعوتك.")
+        print("⚠️ لم يتم العثور على برنامج TrueLayer في قائمة برامجك.")
+        print("👉 تأكد من الضغط على زر Follow في صفحة البرنامج على Intigriti.")
+        print("👉 أو تأكد من أن البرنامج ليس خاصًا (Invite-only) ولا تملك صلاحية الوصول إليه.")
 
 if __name__ == "__main__":
     main()
